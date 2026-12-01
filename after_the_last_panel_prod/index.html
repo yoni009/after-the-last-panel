@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AFTER THE LAST PANEL — Interactive Manga RPG</title>
+  <meta name="description" content="Step inside the ink-stained margins of an unfinished manga. Explore illustrated locations, solve panel puzzles, build bonds, and redraw what comes next." />
+  <meta property="og:title" content="AFTER THE LAST PANEL — Interactive Manga RPG" />
+  <meta property="og:description" content="A playable, manga-inspired browser RPG. Explore 5 illustrated locations, solve 3 mini-games, and shape the ending of Act I." />
+  <meta property="og:image" content="./assets/title.webp" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-left">
+        <button id="btn-hud-profile" class="hud-avatar-btn" title="Character Profile &amp; Customization">
+          <span id="hud-avatar-mini" style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;"></span>
+          <span class="hud-level" id="hud-level">LV.1</span>
+          <div class="hud-xp-bar" title="Experience"><div class="hud-xp-fill" id="hud-xp-fill" style="width:0%"></div></div>
+        </button>
+        <div class="hud-loc-pill" id="hud-location-name">Platform 0: The Unfinished Station</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-currency" title="Ink Drops"><span>🖋️</span><span id="hud-ink">0</span></div>
+        <div class="hud-currency" title="Starlight Seals"><span>✦</span><span id="hud-seals">0</span></div>
+        <button id="btn-audio-toggle" class="btn-manga" style="padding:4px 8px;font-size:0.8rem;" title="Toggle Music &amp; SFX">🔇</button>
+        <button id="btn-settings-open" class="btn-manga" style="padding:4px 8px;font-size:0.8rem;" title="Settings">⚙️</button>
+      </div>
+    </header>
+    <main id="stage"></main>
+    <nav id="bottom-nav">
+      <button class="nav-tab active" data-view="explore"><span>👁️</span><span class="nav-label">Explore</span></button>
+      <button class="nav-tab" data-view="map"><span>🗺️</span><span class="nav-label">World Map</span></button>
+      <button class="nav-tab" data-view="journal"><span>📓</span><span class="nav-label">Quests</span><span class="nav-badge" id="badge-quests" style="display:none;">0</span></button>
+      <button class="nav-tab" data-view="minigames"><span>🎲</span><span class="nav-label">Mini-Games</span></button>
+      <button class="nav-tab" data-view="collection"><span>🖼️</span><span class="nav-label">Gallery</span></button>
+      <button class="nav-tab" data-view="shop"><span>🛍️</span><span class="nav-label">Ink Shop</span></button>
+    </nav>
+    <div id="title-screen">
+      <img class="title-bg" src="./assets/title.webp" alt="After the Last Panel Cover" />
+      <div class="title-overlay"></div>
+      <div class="title-card screentone">
+        <div class="title-kicker">Interactive Manga RPG · Act I</div>
+        <h1 class="title-main">AFTER THE LAST PANEL</h1>
+        <p class="title-sub">The final chapter was never drawn. Step inside the ink-stained margins, meet the characters left waiting between pages, and redraw what comes next.</p>
+        <div class="title-actions">
+          <button id="btn-continue-game" class="btn-manga btn-crimson" style="display:none;">▶ Continue Story</button>
+          <button id="btn-new-game" class="btn-manga btn-primary">✦ Begin New Story</button>
+          <button id="btn-title-sound" class="btn-manga">🔊 Enable Atmospheric Audio</button>
+        </div>
+      </div>
+    </div>
+    <div id="dialogue-modal">
+      <div class="manga-page-stage">
+        <div class="manga-page-topbar"><span id="dlg-scene-label">PAGE 01</span><button id="btn-dlg-close" class="btn-manga" style="padding:2px 8px;font-size:0.72rem;">✕ Close</button></div>
+        <div id="dlg-grid" class="manga-panels-grid split">
+          <div class="manga-portrait-panel" id="dlg-portrait-box"><img id="dlg-portrait-img" src="" alt="Character" /><span class="manga-sfx-tag" id="dlg-sfx">ゴゴゴ...</span></div>
+          <div class="manga-speech-panel">
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <div class="narration-box" id="dlg-narration" style="display:none;"></div>
+              <div class="speech-bubble"><div class="speaker-name"><span id="dlg-speaker">Ren</span><span class="tag" id="dlg-rel-badge" style="display:none;">Rel</span></div><div class="speech-text" id="dlg-text">...</div></div>
+            </div>
+            <div class="dialogue-choices" id="dlg-choices"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="minigame-modal">
+      <div class="minigame-frame">
+        <div class="manga-page-topbar"><span id="mg-title">MINI-GAME</span><button id="btn-mg-close" class="btn-manga" style="padding:2px 8px;font-size:0.72rem;">✕ Exit</button></div>
+        <div class="minigame-body" id="mg-body"></div>
+      </div>
+    </div>
+    <div id="info-modal">
+      <div class="manga-page-stage" style="max-width:680px;">
+        <div class="manga-page-topbar"><span id="info-modal-title">DETAILS</span><button id="btn-info-close" class="btn-manga" style="padding:2px 8px;font-size:0.72rem;">✕ Close</button></div>
+        <div id="info-modal-body" style="padding:1rem;overflow-y:auto;max-height:80vh;"></div>
+      </div>
+    </div>
+    <div id="toast-stack"></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
