@@ -25,7 +25,7 @@ void monetization;
 
     init() {
       if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = window.AudioContext || (window as any).webkitAudioContext;
         if (AC) this.ctx = new AC();
       }
       if (this.ctx && this.ctx.state === 'suspended') {
@@ -33,7 +33,7 @@ void monetization;
       }
     },
 
-    toggleMusic(force) {
+    toggleMusic(force?: boolean) {
       this.init();
       this.musicEnabled = typeof force === 'boolean' ? force : !this.musicEnabled;
       if (this.musicEnabled) {
@@ -170,7 +170,7 @@ void monetization;
     sora: './assets/sora.webp'
   };
 
-  const CHARACTERS = {
+  const CHARACTERS: Record<string, any> = {
     ren: {
       id: 'ren',
       name: 'Ren',
@@ -209,7 +209,7 @@ void monetization;
     }
   };
 
-  const LOCATIONS = {
+  const LOCATIONS: Record<string, any> = {
     station: {
       id: 'station',
       name: 'Platform 0: The Unfinished Station',
@@ -292,7 +292,7 @@ void monetization;
     }
   };
 
-  const ITEMS = {
+  const ITEMS: Record<string, any> = {
     item_ticket: { id: 'item_ticket', name: 'Punched 11:59 Ticket', type: 'Key Item', desc: 'A cardstock train ticket stamped with no destination.', icon: '🎫', rarity: 'rare' },
     item_gear: { id: 'item_gear', name: 'Brass Pocket Gear', type: 'Trinket', desc: 'Stopped ticking the moment the final chapter froze.', icon: '⚙️', rarity: 'common' },
     item_soda: { id: 'item_soda', name: 'Warm Melon Soda', type: 'Gift', desc: 'Sweet, fizzy, and somehow still warm from the alley machine.', icon: '🥤', rarity: 'common' },
@@ -420,8 +420,8 @@ void monetization;
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function createDefaultState() {
-    const qProgress = {};
+  function createDefaultState(): any {
+    const qProgress: Record<string, any> = {};
     QUEST_DEFS.forEach(q => {
       qProgress[q.id] = {
         status: q.category === 'Hidden' ? 'hidden' : 'active',
@@ -472,7 +472,7 @@ void monetization;
     };
   }
 
-  let state = createDefaultState();
+  let state: any = createDefaultState();
 
   function syncDailyDate() {
     const today = getTodayKey();
@@ -636,7 +636,7 @@ void monetization;
         if (a) toast(`Achievement: ${a.icon} ${a.name}`);
       }
     };
-    const anyCompleted = Object.values(state.quests).some(q => q.status === 'completed');
+    const anyCompleted = Object.values(state.quests).some((q: any) => q.status === 'completed');
     if (anyCompleted) unlock('ach_first_step');
     if (state.minigameStats.prWins > 0 && state.minigameStats.mfWins > 0 && state.minigameStats.spWins > 0) unlock('ach_puzzle_trio');
     if (state.collections.length >= 5) unlock('ach_collector');
@@ -648,15 +648,15 @@ void monetization;
     document.getElementById('hud-level').textContent = `LV.${state.player.level}`;
     const pct = Math.min(100, Math.round((state.player.xp / state.player.xpToNext) * 100));
     document.getElementById('hud-xp-fill').style.width = `${pct}%`;
-    document.getElementById('hud-ink').textContent = state.player.ink;
-    document.getElementById('hud-seals').textContent = state.player.seals;
+    document.getElementById('hud-ink').textContent = String(state.player.ink);
+    document.getElementById('hud-seals').textContent = String(state.player.seals);
     document.getElementById('hud-location-name').textContent = LOCATIONS[state.currentLocation]?.name || '';
     document.getElementById('hud-avatar-mini').innerHTML = renderAvatarSVG(state.player.avatar, 28);
     document.documentElement.style.setProperty('--accent', state.player.avatar.accent || '#B8293D');
 
-    const activeCount = Object.values(state.quests).filter(q => q.status === 'active').length;
+    const activeCount = Object.values(state.quests).filter((q: any) => q.status === 'active').length;
     const badge = document.getElementById('badge-quests');
-    badge.textContent = activeCount;
+    badge.textContent = String(activeCount);
     badge.style.display = activeCount > 0 ? 'inline-block' : 'none';
   }
 
@@ -668,7 +668,7 @@ void monetization;
       // config: { label, portrait, sfx, speaker, relCharId, narration, text, choices }
       const modal = document.getElementById('dialogue-modal');
       document.getElementById('dlg-scene-label').textContent = config.label || 'MANGA SCENE';
-      document.getElementById('dlg-portrait-img').src = config.portrait || IMAGES.title;
+      (document.getElementById('dlg-portrait-img') as HTMLImageElement).src = config.portrait || IMAGES.title;
       document.getElementById('dlg-sfx').textContent = config.sfx || 'ザワ...';
       document.getElementById('dlg-speaker').textContent = config.speaker || 'Narrator';
 
@@ -1637,7 +1637,7 @@ void monetization;
     if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
 
     document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.view === state.currentView);
+      btn.classList.toggle('active', (btn as HTMLElement).dataset.view === state.currentView);
     });
 
     if (state.currentView === 'explore') renderExplore(stage);
@@ -1898,7 +1898,7 @@ void monetization;
   }
 
   function renderCollection(stage) {
-    const ownedInv = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
+    const ownedInv = Object.entries(state.inventory).filter(([, qty]) => (qty as number) > 0);
     stage.innerHTML = `
       <div class="panel-scroll-view paper-bg screentone">
         <div class="notebook-sheet">
@@ -2147,12 +2147,12 @@ void monetization;
       `;
 
       body.querySelector('#prof-name-input').addEventListener('input', e => {
-        state.player.name = e.target.value.trim() || 'Haru';
+        state.player.name = (e.target as HTMLInputElement).value.trim() || 'Haru';
         save();
       });
-      body.querySelectorAll('[data-hair]').forEach(b => b.addEventListener('click', () => { av.hair = b.dataset.hair; save(); drawProfile(); }));
-      body.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => { av.outfit = b.dataset.outfit; save(); drawProfile(); }));
-      body.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => { av.accessory = b.dataset.acc; save(); drawProfile(); }));
+      body.querySelectorAll('[data-hair]').forEach(b => b.addEventListener('click', () => { av.hair = (b as HTMLElement).dataset.hair; save(); drawProfile(); }));
+      body.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => { av.outfit = (b as HTMLElement).dataset.outfit; save(); drawProfile(); }));
+      body.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => { av.accessory = (b as HTMLElement).dataset.acc; save(); drawProfile(); }));
 
       const learn = (key, cost) => {
         if (state.player.sp >= cost && !state.player.skills[key]) {
@@ -2198,14 +2198,14 @@ void monetization;
     const body = document.getElementById('info-modal-body');
     body.querySelector('#set-music').addEventListener('click', e => {
       AudioEngine.toggleMusic();
-      e.target.textContent = AudioEngine.musicEnabled ? 'ON 🔊' : 'OFF 🔇';
+      (e.target as HTMLElement).textContent = AudioEngine.musicEnabled ? 'ON 🔊' : 'OFF 🔇';
     });
     body.querySelector('#set-sfx').addEventListener('click', e => {
       AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
-      e.target.textContent = AudioEngine.sfxEnabled ? 'ON' : 'OFF';
+      (e.target as HTMLElement).textContent = AudioEngine.sfxEnabled ? 'ON' : 'OFF';
     });
     body.querySelector('#set-vol').addEventListener('input', e => {
-      AudioEngine.volume = Number(e.target.value);
+      AudioEngine.volume = Number((e.target as HTMLInputElement).value);
     });
     body.querySelector('#set-reset').addEventListener('click', () => {
       BackendAdapter.clearState();
@@ -2259,7 +2259,7 @@ void monetization;
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         AudioEngine.playSFX('click');
-        state.currentView = btn.dataset.view;
+        state.currentView = (btn as HTMLElement).dataset.view;
         renderStage();
       });
     });
